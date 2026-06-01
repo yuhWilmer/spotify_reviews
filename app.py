@@ -19,7 +19,7 @@ except ImportError:
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "TU_API_KEY_DE_GEMINI")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "TU_API_KEY_DE_OPENAI")
-XAI_API_KEY = os.getenv("XAI_API_KEY", "TU_API_KEY_DE_XAI_GROK")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "TU_API_KEY_DE_GROQ")
 # =====================================================================
 # CARGA Y PREPARACIÓN DE DATOS 
 # =====================================================================
@@ -144,7 +144,7 @@ app_ui = ui.page_sidebar(
                         choices={
                             "gemini": "Gemini", 
                             "openai": "OpenAI", 
-                            "grok": "Grok (xAI)"
+                            "groq": "Groq"
                         }, 
                         selected="gemini",
                         width="100%"
@@ -159,7 +159,7 @@ app_ui = ui.page_sidebar(
             )
         ),
         ui.nav_panel(
-            "Power bi", 
+            "Dashboard Power BI", 
             ui.tags.iframe(
                 title="Power BI Report",
                 src="https://app.powerbi.com/reportEmbed?reportId=d4d9a603-2c3f-42b6-9652-029a20f28b3c&autoAuth=true&ctid=3d3b5645-eaaa-42ba-ac52-c931910a7f2f",
@@ -462,9 +462,9 @@ def server(input, output, session):
                 except Exception as e:
                     yield f"**Error al conectar con OpenAI**:\n\n{str(e)}"
 
-            elif api_seleccionada == "grok":
-                if not XAI_API_KEY or XAI_API_KEY == "TU_API_KEY_DE_XAI_GROK" or XAI_API_KEY == "":
-                    yield "**Error**: No se ha configurado la API Key de Grok (xAI).\n\nPor favor, edita la variable `XAI_API_KEY` al inicio de `app.py` con tu clave de API."
+            elif api_seleccionada == "groq":
+                if not GROQ_API_KEY or GROQ_API_KEY == "TU_API_KEY_DE_GROQ" or GROQ_API_KEY == "":
+                    yield "**Error**: No se ha configurado la API Key de Groq.\n\nPor favor, edita la variable `GROQ_API_KEY` al inicio de `app.py` con tu clave de API."
                     return
                 
                 try:
@@ -475,13 +475,13 @@ def server(input, output, session):
                 
                 try:
                     from openai import AsyncOpenAI
-                    client_xai = AsyncOpenAI(
-                        api_key=XAI_API_KEY,
-                        base_url="https://api.x.ai/v1"
+                    client_groq = AsyncOpenAI(
+                        api_key=GROQ_API_KEY,
+                        base_url="https://api.groq.com/openai/v1"
                     )
                     
-                    response = await client_xai.chat.completions.create(
-                        model="grok-4.3",
+                    response = await client_groq.chat.completions.create(
+                        model="llama-3.3-70b-versatile",
                         messages=[
                             {"role": "system", "content": system_prompt},
                             {"role": "user", "content": user_input}
@@ -493,7 +493,7 @@ def server(input, output, session):
                         if content:
                             yield content
                 except Exception as e:
-                    yield f" **Error al conectar con Grok (xAI)**:\n\n{str(e)}"
+                    yield f" **Error al conectar con Groq**:\n\n{str(e)}"
 
         # Enviamos las partes de la respuesta directo a la interfaz del chat
         await chat.append_message_stream(stream_from_model())
