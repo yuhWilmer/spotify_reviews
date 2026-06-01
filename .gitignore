@@ -1,0 +1,16 @@
+# Credenciales y configuración local
+.env
+
+# Archivos de datos extremadamente grandes (>100MB)
+spotify_analisis.csv
+
+# Temporales de Python y Shiny
+__pycache__/
+*.pyc
+.shiny/
+*.pyo
+*.pyd
+.venv/
+env/
+venv/
+ENV/
